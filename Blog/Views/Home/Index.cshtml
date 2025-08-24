@@ -1,0 +1,10 @@
+﻿@using Blog.Views.Home.Components
+@{
+    ViewData["Title"] = "Home Page";
+}
+
+<component type="typeof(EntryList)" render-mode="ServerPrerendered"></component>
+
+@section Scripts{
+    <script src="_framework/blazor.server.js"></script>
+}

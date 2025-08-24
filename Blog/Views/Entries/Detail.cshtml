@@ -1,0 +1,129 @@
+﻿@using Blog.Models.ViewModels
+@using Blog.Utils
+@using Blog.Configuration.Constants
+@model EntryDetailViewModel
+
+@{
+    ViewData["Title"] = Model.Title;
+    var formattedPublishDate = Model.PublishDate.ToString("dd MMM, yyyy");
+    var returnUrl = Context.GetReturnUrl();
+}
+<div class="d-flex justify-content-between align-items-center flex-wrap">
+    <h3>@Model.Title</h3>
+    @if (Model.ShowEditionButton)
+    {
+        <div class="d-flex gap-2">
+            <a class="btn btn-primary" asp-action="Edit" asp-route-id="@Model.Id">Editar esta entrada</a>
+            <form asp-action="ChangeState" style="display:inline;">
+                <input type="hidden" name="Id" id="Id" value="@Model.Id"/>
+                @if (Model.RemovedEntry)
+                {
+                    <button class="btn btn-success" asp-action="ChangeState"
+                            asp-route-exists="@true">
+                        Restaurar
+                    </button>
+                }
+                else
+                {
+                    <button class="btn btn-danger" asp-action="ChangeState"
+                       asp-route-exists="@false">
+                       Eliminar
+                   </button>
+                }
+            </form>
+        </div>
+    }
+</div>
+<h6>@Model.MadeBy | @formattedPublishDate</h6>
+
+@if(!string.IsNullOrEmpty(Model.FrontUrl))
+{
+    <img alt="portada" src="@Model.FrontUrl" class="img-fluid"/>
+}
+
+<div id="body">
+</div>
+
+<hr />
+
+@if (Model.Comments.Any())
+{
+    <h2>Comentarios</h2>
+
+    <div class="mb-4">
+        @foreach(var comment in Model.Comments)
+        {
+            <div class="mb-2 p-2" style="border-left: 1px solid gray;">
+                <h6>@comment.MadeBy</h6>
+                <h6>@comment.PublishedDate.ToString("dd MMM, yyyy 'a las' hh:mm tt")</h6>
+                <div>
+                    @comment.Body
+                </div>
+                @if (comment.ShowDeleteButton)
+                {
+                    <div class="mt-2">
+                        <a class="btn btn-danger" asp-action="Delete" asp-controller="Comments"
+                           asp-route-id="@comment.Id">
+                            Borrar Comentario
+                        </a>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+}
+
+<h2>Deja un comentario</h2>
+@if (User.Identity!.IsAuthenticated)
+{
+    <form asp-action="Comment" asp-controller="Comments">
+        <input type="hidden" asp-for="Id"/>
+
+        <div style="max-width:600px;">
+            <textarea id="body" name="body" required class="form-control"
+                  style="height: 100px" placeholder="Escribe un comentario..."></textarea>
+
+            <div class="d-flex justify-content-end mt-2">
+                <button type="submit" class="btn btn-primary">Comentar</button>
+            </div>
+        </div>
+    </form>
+}
+else
+{
+    <p>
+        Logueate para comentar <a asp-action="LogIn" asp-controller="Users" 
+        asp-route-returnUrl="@returnUrl">Aquí</a>
+    </p>
+}
+
+<input type="hidden" id="deltaBody" name="deltaBody" value="@Model.Body"/>
+
+@section Scripts {
+    <script type="module">
+        import {QuillDeltaToHtmlConverter} from "https://cdn.jsdelivr.net/npm/quill-delta-to-html/+esm";
+
+        const deltaString = $("#deltaBody").val();
+        const delta = JSON.parse(deltaString);
+        const converter = new QuillDeltaToHtmlConverter(delta);
+
+        const body = document.getElementById("body");
+        body.innerHTML = converter.convert();
+
+        document.querySelectorAll('pre').forEach(el => {
+            hljs.highlightElement(el);
+        });
+
+        function adjustWidth(){
+            const image = document.querySelector("img.img-fluid");
+            const content = document.getElementById("body");
+
+            if(image && content) {
+                content.style.width = image.clientWidth + "px";
+            }
+
+            window.addEventListener("load", adjustWidth);
+            window.addEventListener("resize", adjustWidth);
+        }
+    </script>
+}

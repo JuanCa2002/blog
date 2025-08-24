@@ -1,0 +1,49 @@
+﻿@using Blog.Models.ViewModels
+@model UserListViewModel
+
+@{
+    ViewData["Title"] = "Listado de Usuarios";
+}
+
+<h1>Usuarios</h1>
+
+@if(Model.Message is not null)
+{
+    <div class="alert alert-success" role="alert">
+        @Model.Message
+    </div>
+}
+
+@if(Model.Users is not null && Model.Users.Count() > 0)
+{
+    <table class="table table-hover">
+        <thead>
+            <tr>
+                <td>Acción</td>
+                <td>Email</td>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach(var user in Model.Users)
+            {
+               <tr>
+                   <td>
+                       <a 
+                           asp-action="UserRoles"
+                           asp-route-userId="@user.Id"
+                           class="btn btn-primary me-2">
+                           Editar Roles
+                       </a>
+                   </td>
+                   <td>
+                       @user.Email
+                   </td>
+               </tr>
+            }
+        </tbody>
+    </table>
+}
+else
+{
+    <p>No hay usuarios para mostrar.</p>
+}

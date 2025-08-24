@@ -1,0 +1,108 @@
+﻿@using Blog.Configuration
+@using Blog.Models.ViewModels
+@using Microsoft.EntityFrameworkCore
+@inject IDbContextFactory<ApplicationDBContext> dbFactory
+@inject NavigationManager navigationManager
+@inject IJSRuntime jSRuntime
+@implements IDisposable
+
+<div class="row row-cols-1 row-cols-md-3 g-4">
+    @foreach(var entry in entries)
+    {
+        <div class="col" style="cursor: pointer;" @onclick="() => GoToDetails(entry.Id)">
+            <div class="card h-100">
+                <img src="@(entry.FrontUrl is not null ? entry.FrontUrl : $"{navigationManager.BaseUri}img/not-found-image.png")" 
+                      alt="@(entry.Title + " - entry")" class="card-img-top" />
+                <div class="card-body">
+                    <h5 class="card-title">@entry.Title</h5>
+                    <p class="card-text"><small class="text-body-secondary">
+                        @entry.PublishDate.ToString("dd MMM, yyyy")
+                    </small></p>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@if(loading)
+{
+    <div class="text-center">
+        <img src="/img/loading.gif" width="150" class="mt-3" />
+    </div>
+}
+
+<div id="load-more" style="height: 10px"></div>
+
+@code {
+    private ApplicationDBContext? dbContext { get; set; }
+    private List<HomeIndexEntryViewModel> entries = [];
+    private int index;
+    private int elementsQuantityRequest = 20;
+    private bool continueSearchEntries = true;
+    private bool loading = true;
+
+    public void Dispose()
+    {
+        dbContext?.Dispose();
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        dbContext = dbFactory.CreateDbContext();
+        await SearchEntries();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            await jSRuntime.InvokeVoidAsync("observerElement", 
+            "load-more", DotNetObjectReference.Create(this));
+        }
+    }
+
+    private async Task SearchEntries()
+    {
+        loading = true;
+        StateHasChanged();
+
+        var localEntries = await dbContext!.Entries
+        .OrderByDescending(entry => entry.PublishDate)
+        .Skip(index)
+        .Take(elementsQuantityRequest)
+        .Select(entry => new HomeIndexEntryViewModel()
+        {
+            Id = entry.Id,
+            Title = entry.Title,
+            FrontUrl = entry.FrontUrl,
+            PublishDate = entry.PublishDate
+        }).ToListAsync();
+
+        continueSearchEntries = localEntries.Any();
+        entries.AddRange(localEntries);
+        index += elementsQuantityRequest;
+
+        loading = false;
+        StateHasChanged();
+    }
+
+    private void GoToDetails(int id)
+    {
+        navigationManager.NavigateTo($"/Entries/Detail/{id}", forceLoad: true);
+    }
+
+    [JSInvokable]
+    public async void LoadMoreElements()
+    {
+        if (loading)
+        {
+            return;
+        }
+
+        if(continueSearchEntries)
+        {
+            await SearchEntries();
+            StateHasChanged();
+        }
+    }
+}

@@ -1,0 +1,34 @@
+﻿@using Blog.Models.Entities
+@using Microsoft.AspNetCore.Identity
+
+@inject SignInManager<UserEntity> signInManager
+
+<ul class="navbar-nav">
+    @if (signInManager.IsSignedIn(User))
+    {
+        <li class="nav-item">
+            <span class="nav-link text-dark">Hola! @User.Identity!.Name</span>
+        </li>
+        <li class="nav-item">
+            <form class="form-inline" asp-action="LogOut" asp-controller="Users">
+                <button type="submit" class="nav-link btn btn-link text-dark">
+                    Cerrar Sesión
+                </button>
+            </form>
+        </li>
+    } 
+    else
+    {
+        <li class="nav-item">
+            <a class="nav-link text-dark" asp-action="Register" asp-controller="Users">
+                Registrarse
+            </a>
+        </li>
+
+        <li class="nav-item">
+            <a class="nav-link text-dark" asp-action="LogIn" asp-controller="Users">
+                Iniciar Sesión
+            </a>
+        </li>
+    }
+</ul>

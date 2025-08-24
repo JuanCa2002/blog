@@ -1,0 +1,23 @@
+﻿@using Blog.Models.Entities
+@model CommentEntity
+
+@{
+    ViewData["Title"] = "Borrar Comentario";
+}
+
+<h1>Se borrara el siguiente comentario</h1>
+
+<p>
+    @Model.Body
+</p>
+
+<form asp-action="DeleteComment">
+    <input type="hidden" asp-for="Id"/>
+
+    <button class="btn btn-danger" type="submit">Borrar Comentario</button>
+    <a class="btn btn-secondary" asp-action="Detail" asp-controller="Entries"
+       asp-route-id="@Model.EntryId">
+        Cancelar
+    </a>
+
+</form>

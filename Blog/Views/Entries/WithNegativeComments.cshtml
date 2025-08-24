@@ -1,0 +1,37 @@
+﻿@using Blog.Models.ViewModels
+@model EntriesWithNegativeCommentsViewModel
+
+@{
+    ViewData["title"] = "Entradas con comentarios negativos";
+}
+
+<h2>Entradas con comentarios negativos</h2>
+
+@if(Model.Entries.Any())
+{
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Título</th>
+                <th>Cantidad Comentarios Negativos</th>
+                <th>Acción</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach(var entry in Model.Entries)
+            {
+                <tr>
+                    <td>@entry.Title</td>
+                    <td>@entry.NegativeCommentQuantity</td>
+                    <td>
+                        <a class="btn btn-primary" asp-action="Detail" asp-route-id="@entry.Id">Ver Entrada</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+else
+{
+    <p>No hay entradas con comentarios negativos</p>
+}
